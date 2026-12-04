@@ -199,6 +199,7 @@ dialog#sheet {
   width: 100%; max-width: 680px; margin: auto auto 0; padding: 0;
   border: 0; border-radius: 18px 18px 0 0; background: var(--card); color: var(--text);
   max-height: 92dvh; box-shadow: var(--shadow);
+  overflow-y: auto; overscroll-behavior: contain;
 }
 dialog#sheet[open] { animation: up .22s cubic-bezier(.2, .8, .2, 1); }
 dialog#sheet::backdrop { background: rgba(10, 10, 20, .35); }

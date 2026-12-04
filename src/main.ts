@@ -678,9 +678,9 @@ function openSheet(html: string, kind: SheetKind, cls = '') {
   s.className = cls;
   sheetKind = kind;
   const body = $('.sheet-body', s);
-  const keep = body.scrollTop;
+  const keep = s.scrollTop;
   body.innerHTML = html;
-  if (!s.open) s.showModal(); else body.scrollTop = keep;
+  if (!s.open) { s.style.transform = ''; s.showModal(); } else s.scrollTop = keep;
 }
 
 function closeSheet() {
@@ -696,6 +696,48 @@ function closeSheet() {
 sheet().addEventListener('click', (e) => {
   if (e.target === sheet()) closeSheet(); // toque fuera del contenido
 });
+// Deslizar la hoja hacia abajo para cerrarla (si su contenido está arriba del todo).
+(() => {
+  const s = sheet();
+  let y0 = 0, x0 = 0, t0 = 0, dy = 0, armed = false, dragging = false;
+  s.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    armed = e.touches.length === 1 && s.scrollTop <= 0
+      && !(e.target as Element).closest('input[type=range], .sortable-chosen, [data-nodrag]');
+    dragging = false; dy = 0; y0 = t.clientY; x0 = t.clientX; t0 = e.timeStamp;
+  }, { passive: true });
+  s.addEventListener('touchmove', (e) => {
+    if (!armed) return;
+    const t = e.touches[0];
+    const d = t.clientY - y0;
+    if (!dragging) {
+      if (Math.abs(t.clientX - x0) > Math.abs(d) || d < -4 || s.scrollTop > 0) { armed = false; return; }
+      if (d < 8) return;
+      dragging = true;
+      (document.activeElement as HTMLElement | null)?.blur?.();
+      s.style.transition = 'none';
+    }
+    e.preventDefault();
+    dy = Math.max(0, d - 8);
+    s.style.transform = `translateY(${dy}px)`;
+  }, { passive: false });
+  const end = (e: TouchEvent) => {
+    if (!dragging) { armed = false; return; }
+    dragging = armed = false;
+    const fast = dy / Math.max(1, e.timeStamp - t0) > 0.5;
+    s.style.transition = 'transform .2s ease-out';
+    if (dy > Math.min(140, s.offsetHeight * 0.25) || (fast && dy > 30)) {
+      s.style.transform = 'translateY(100%)';
+      setTimeout(() => { closeSheet(); s.style.transition = ''; s.style.transform = ''; }, 190);
+    } else {
+      s.style.transform = '';
+      setTimeout(() => { s.style.transition = ''; }, 210);
+    }
+  };
+  s.addEventListener('touchend', end);
+  s.addEventListener('touchcancel', end);
+})();
+
 sheet().addEventListener('close', () => {
   if (sheetKind) { editingId = null; sheetKind = null; whenState = null; render(); }
 });

@@ -1,7 +1,7 @@
 // Service worker: la app funciona sin conexión.
 // Navegación: red primero (para recibir actualizaciones) y caché si no hay red.
 // Recursos: caché primero; los nombres de Vite llevan hash, así que nunca quedan obsoletos.
-const CACHE = 'hecho-v2';
+const CACHE = 'hecho-v3';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './manifest.webmanifest', './icon.svg'])));
