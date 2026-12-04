@@ -1,6 +1,10 @@
 // Web Push sin dependencias: cifrado RFC 8291 (aes128gcm) y firma VAPID RFC 8292, con WebCrypto.
 
-const te = new TextEncoder();
+const enc = new TextEncoder();
+/** Texto → bytes con el tipo que piden las APIs de WebCrypto. */
+const te = { encode: (s: string): Bytes => new Uint8Array(enc.encode(s)) };
+/** Bytes respaldados por un ArrayBuffer normal (lo que exige WebCrypto en los tipos de TS). */
+export type Bytes = Uint8Array<ArrayBuffer>;
 
 export const b64u = {
   encode(buf: ArrayBuffer | Uint8Array): string {
@@ -9,20 +13,20 @@ export const b64u = {
     for (const b of bytes) s += String.fromCharCode(b);
     return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   },
-  decode(s: string): Uint8Array {
+  decode(s: string): Bytes {
     const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
     return Uint8Array.from(bin, (c) => c.charCodeAt(0));
   },
 };
 
-const concat = (...parts: Uint8Array[]) => {
+const concat = (...parts: Bytes[]) => {
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let o = 0;
   for (const p of parts) { out.set(p, o); o += p.length; }
   return out;
 };
 
-async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, bytes: number): Promise<Uint8Array> {
+async function hkdf(salt: Bytes, ikm: Bytes, info: Bytes, bytes: number): Promise<Bytes> {
   const key = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
   return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, key, bytes * 8));
 }
@@ -31,7 +35,7 @@ export interface PushSubscriptionKeys { endpoint: string; p256dh: string; auth: 
 export interface Vapid { publicKey: string; privateKey: string; subject: string }
 
 /** Cifra el contenido para una suscripción (un único registro aes128gcm). */
-export async function encrypt(payload: Uint8Array, sub: PushSubscriptionKeys, salt = crypto.getRandomValues(new Uint8Array(16))) {
+export async function encrypt(payload: Bytes, sub: PushSubscriptionKeys, salt = crypto.getRandomValues(new Uint8Array(16))) {
   const uaPublic = b64u.decode(sub.p256dh);
   const authSecret = b64u.decode(sub.auth);
   const local = (await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])) as CryptoKeyPair;

@@ -1,13 +1,14 @@
 // Simula el lado del navegador en Web Push: crea una suscripción y descifra mensajes.
 import { b64u } from '../server/src/webpush';
+import type { Bytes } from '../server/src/webpush';
 
 const te = new TextEncoder();
 
 export interface Subscriber {
   sub: { endpoint: string; p256dh: string; auth: string };
   keys: CryptoKeyPair;
-  auth: Uint8Array;
-  pub: Uint8Array;
+  auth: Bytes;
+  pub: Bytes;
 }
 
 export async function makeSubscriber(endpoint: string): Promise<Subscriber> {
@@ -17,12 +18,12 @@ export async function makeSubscriber(endpoint: string): Promise<Subscriber> {
   return { sub: { endpoint, p256dh: b64u.encode(pub), auth: b64u.encode(auth) }, keys, auth, pub };
 }
 
-async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, n: number) {
+async function hkdf(salt: Bytes, ikm: Bytes, info: Bytes, n: number) {
   const k = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
   return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, k, n * 8));
 }
 
-export async function decryptPush(body: Uint8Array, s: Subscriber): Promise<string> {
+export async function decryptPush(body: Bytes, s: Subscriber): Promise<string> {
   const salt = body.slice(0, 16);
   const idlen = body[20];
   const asPub = body.slice(21, 21 + idlen);
