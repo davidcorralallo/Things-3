@@ -211,6 +211,7 @@ function homeView(): View {
   const areas = [...d.areas].sort(M.byOrder);
   const tags = M.allTags(d);
   const up = M.upcoming(d, td).reduce((n, g) => n + g.tasks.length + g.projects.length, 0);
+  const sd = M.someday(d);
 
   return {
     title: 'Hecho',
@@ -225,7 +226,7 @@ function homeView(): View {
           ${nav('today', icons.star, 'Hoy', 'yellow', t.day.length + t.evening.length, overdue)}
           ${nav('upcoming', icons.calendar, 'Próximas', 'red', up)}
           ${nav('anytime', icons.layers, 'Cuando sea', 'teal')}
-          ${nav('someday', icons.box, 'Algún día', 'sand')}
+          ${nav('someday', icons.box, 'Algún día', 'sand', sd.tasks.length + sd.projects.length)}
         </nav>
         <nav class="group">
           ${nav('logbook', icons.book, 'Registro', 'green')}
