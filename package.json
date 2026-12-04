@@ -8,13 +8,17 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "node tests/e2e.mjs",
-    "icons": "node scripts/icons.mjs"
+    "icons": "node scripts/icons.mjs",
+    "test:server": "node tests/server.e2e.mjs",
+    "deploy:server": "cd server && wrangler deploy"
   },
   "license": "ISC",
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261202.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
   },
   "private": true,
   "type": "module"

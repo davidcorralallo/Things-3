@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  anytime, emptyData, formatDate, inbox, logbook, newTask, nextWeekday,
+  anytime, emptyData, newProject, formatDate, inbox, logbook, newTask, nextWeekday,
   parseQuick, projectProgress, search, someday, todayView, upcoming,
 } from '../src/model';
 
@@ -60,7 +60,7 @@ describe('fechas', () => {
 describe('vistas', () => {
   const build = () => {
     const d = emptyData();
-    d.projects.push({ id: 'p1', title: 'Mudanza', notes: '', areaId: null, done: false, doneAt: null, trashed: false, order: 1 });
+    d.projects.push(newProject({ id: 'p1', title: 'Mudanza', order: 1 }));
     d.tasks.push(
       newTask({ id: 'inbox', title: 'Suelta' }),
       newTask({ id: 'today', title: 'Hoy', start: TODAY }),
@@ -94,7 +94,7 @@ describe('vistas', () => {
     expect(ids(anytime(build(), TODAY))).toEqual(['deadline', 'futureDeadline', 'night', 'overdue', 'proj', 'today']);
   });
   it('Algún día y Registro', () => {
-    expect(ids(someday(build()))).toEqual(['some']);
+    expect(ids(someday(build()).tasks)).toEqual(['some']);
     expect(ids(logbook(build()))).toEqual(['done']);
   });
   it('un proyecto terminado oculta sus tareas abiertas', () => {
@@ -107,7 +107,8 @@ describe('vistas', () => {
   });
   it('búsqueda sin tildes ni mayúsculas, excluye papelera', () => {
     const d = build();
-    expect(ids(search(d, 'LIMITE'))).toEqual(['futureDeadline']);
-    expect(search(d, 'borrada')).toEqual([]);
+    expect(ids(search(d, 'LIMITE').tasks)).toEqual(['futureDeadline']);
+    expect(search(d, 'borrada').tasks).toEqual([]);
+    expect(search(d, 'mudan').projects.map((p) => p.id)).toEqual(['p1']);
   });
 });

@@ -1,0 +1,20 @@
+// Configuración del servidor de Hecho en Cloudflare Workers (plan gratuito).
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "hecho-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // Cada minuto se envían los recordatorios pendientes.
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "hecho", "database_id": "f903cfdc-35b3-4c0d-934a-7c097c36d161", "migrations_dir": "migrations" }
+  ],
+  "vars": {
+    // La clave privada VAPID es un secreto (wrangler secret put VAPID_PRIVATE); la pública va aquí.
+    "VAPID_PUBLIC": "BACKV3gm682Q-ExIy5YKLvUHdOYl32klexUyI5VZOKk2OMkX9YgQytXJSsx7nacnj8ON6_f58zHM9bXmxkW5Mks",
+    "VAPID_SUBJECT": "https://github.com/davidcorralallo/Things-3",
+    "ALLOWED_ORIGINS": "https://davidcorralallo.github.io,http://localhost:5173,http://localhost:4179,http://localhost:4180"
+  }
+}
